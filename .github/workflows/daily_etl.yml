@@ -1,0 +1,21 @@
+name: Daily Service SLA ETL
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  run-etl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests pandas sqlalchemy psycopg2-binary python-dotenv
+      - env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          NYC_APP_TOKEN: ${{ secrets.NYC_APP_TOKEN }}
+          DAYS_BACK: "3"
+        run: python etl.py
