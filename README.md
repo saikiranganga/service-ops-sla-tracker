@@ -51,3 +51,6 @@ An end-to-end automated data analytics and early-warning ML pipeline tracking re
 - **Database & SQL:** Supabase Cloud PostgreSQL (Star Schema, `ON CONFLICT DO UPDATE` upsert, `PERCENTILE_CONT`, `DENSE_RANK`)
 - **EDA, Stats & ML:** `scipy.stats` (Chi-Square, Mann-Whitney U, Cramér's V), `scikit-learn` (Logistic Regression, Random Forest), `seaborn`, `matplotlib`
 - **BI & Visualization:** Power BI Desktop (DAX measures, Page Navigator, Synced Slicers, Conditional Formatting)
+- **Deploy Arrival Triage:** Use the 0.931 ROC-AUC Logistic Regression score at hour 0 to auto-escalate high-risk HPD / DOHMH tickets (99% breach recall).
+- **Rebalance Weekday HPD Staffing:** Shift inspection capacity toward Monday–Wednesday intake peaks (25.0% HPD share vs. 17.4% weekends) and fast-track HEAT/HOT WATER + UNSANITARY CONDITION (3.7K combined breaches).
+- **Clear Critical Backlog & Fix Upstream Casing:** Prioritize the 3.1K tickets stuck 7+ Days (starting with Manhattan 29.8% and Bronx 25.8% breach rates) and normalize HEAT/HOT WATER casing at ingestion.
