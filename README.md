@@ -1,5 +1,7 @@
 # NYC 311 Service Operations, Resolution SLA & Backlog Tracker
 
+![Daily Service SLA ETL](https://github.com/saikiranganga/service-ops-sla-tracker/actions/workflows/daily_etl.yml/badge.svg)
+
 An end-to-end automated data analytics and early-warning ML pipeline tracking real-world service requests, 48-hour SLA compliance, agency bottlenecks, and unresolved ticket backlogs.
 
 ---
@@ -33,6 +35,14 @@ An end-to-end automated data analytics and early-warning ML pipeline tracking re
 
 ---
 
+## Business Recommendations
+
+1. **Deploy Arrival-Time SLA Triage:** Score incoming tickets at creation using the `0.931` ROC-AUC classifier to auto-flag high-risk `HPD` and `DOHMH` cases at hour 0 (`99%` breach recall).
+2. **Rebalance Weekday Inspection Capacity:** Shift `HPD` field resources toward Monday–Wednesday intake peaks (`25.0%` weekday share vs. `17.4%` weekends) and fast-track `HEAT/HOT WATER` and `UNSANITARY CONDITION` queues (`3.7K` combined breaches).
+3. **Clear Critical Backlog & Normalize Upstream Schema:** Target the `3.1K` unresolved `7+ Days (Critical)` backlog starting in **Manhattan (`29.8%` breach rate)** and **Bronx (`25.8%`)**, and enforce case normalization on `complaint_type` at ingestion.
+
+---
+
 ## Power BI Dashboard (3 Pages)
 
 ### 1. Executive SLA Command Center
@@ -43,6 +53,57 @@ An end-to-end automated data analytics and early-warning ML pipeline tracking re
 
 ### 3. Open Backlog Aging & Borough Heatmap
 ![Backlog and Boroughs](screenshots/page3_backlog_boroughs.png)
+
+---
+
+## EDA & Early-Warning ML Highlights
+
+Explore the full analysis in [notebooks/eda_and_ml_analysis.ipynb](notebooks/eda_and_ml_analysis.ipynb) and SQL views in [sql/analytics_views.sql](sql/analytics_views.sql).
+
+| Agency SLA Pareto (81.2% in Top 3) | Early-Warning SLA Predictor (0.931 AUC) |
+|---|---|
+| ![Agency Pareto](charts/1_agency_sla_pareto.png) | ![ML ROC Curve](charts/5_ml_roc_curve.png) |
+
+---
+
+## Project Structure
+
+```text
+service-ops-sla-tracker/
+├── .github/workflows/daily_etl.yml       # Scheduled daily ingestion (08:30 AM IST)
+├── Power Bi/SLA Tracker.pbix             # 3-page Power BI report
+├── charts/                               # Python EDA, statistical & ML plots
+├── notebooks/eda_and_ml_analysis.ipynb   # Full EDA, Cramér's V & ML evaluation
+├── screenshots/                          # Power BI dashboard previews
+├── sql/
+│   ├── schema.sql                        # PostgreSQL Star Schema DDL
+│   └── analytics_views.sql               # P90 latency, agency scorecard & backlog views
+├── etl.py                                # Idempotent API-to-PostgreSQL ETL
+├── eda_analysis.py                       # Standalone EDA script
+├── sla_stats.py                          # Chi-Square & Mann-Whitney U tests
+└── requirements.txt
+```
+
+## How to Run Locally
+
+```bash
+git clone https://github.com/saikiranganga/service-ops-sla-tracker.git
+cd service-ops-sla-tracker
+pip install -r requirements.txt
+```
+
+Create a `.env` file with your PostgreSQL URI (and optional NYC Open Data App Token):
+
+```env
+DATABASE_URL=postgresql://user:password@host:5432/postgres
+NYC_APP_TOKEN=
+```
+
+Initialize [sql/schema.sql](sql/schema.sql) and [sql/analytics_views.sql](sql/analytics_views.sql) in PostgreSQL, then run a 30-day backfill:
+
+```powershell
+$env:DAYS_BACK="30"; python etl.py
+```
 
 ---
 
